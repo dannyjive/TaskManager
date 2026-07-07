@@ -1,0 +1,8 @@
+.completed {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.selected {
+    background-color: aquamarine;
+}

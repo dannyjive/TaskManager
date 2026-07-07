@@ -1,0 +1,148 @@
+const addTskBtn = document.getElementById("addTskBtn");
+const taskInput = document.getElementById("taskInput");
+const taskListDiv = document.getElementById("taskListDiv");
+const detailsPanel = document.getElementById("detailsPanel");
+let selectTaskId = null;
+
+// STATE VARIABLES //////////
+let taskList = [];
+
+// USER UPDATE /////////
+addTskBtn.addEventListener("click", () => {
+  const newTask = taskInput.value.trim();
+
+  if (!newTask) return;
+
+  const task = {
+    id: Date.now(),
+    title: newTask,
+    description: "",
+    dueDate: "",
+    priority: "medium",
+    completed: false,
+  };
+
+  taskList.push(task);
+
+  renderTaskList();
+});
+
+// RENDER ////////
+function renderTaskList() {
+  taskListDiv.innerHTML = "";
+
+  taskList.forEach((task) => {
+    // Task Panel
+    const div = document.createElement("div");
+    div.classList.add("add-task");
+
+    const para = document.createElement("p");
+    const delBtn = document.createElement("button");
+    const checkBox = document.createElement("input");
+
+    para.textContent = task.title;
+    para.id = task.id;
+    checkBox.type = "checkbox";
+    checkBox.checked = task.completed;
+
+    // DIV AS BUTTON
+    div.addEventListener("click", (e) => {
+      // prevents clicking the checkbox or delete button from triggering selection
+      if (e.target === checkBox || e.target === delBtn) return;
+
+      // if clicked again, close it. otherwise, select it.
+      selectTaskId = selectTaskId === task.id ? null : task.id;
+
+      renderTaskList();
+    });
+
+    // DELETE BUTTON
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", () => {
+      if (!confirm("Delete this task?")) return;
+
+      taskList = taskList.filter((item) => item.id !== task.id);
+      if (selectTaskId === task.id) selectTaskId = null; //reset selection if deleted
+      renderTaskList();
+    });
+
+    // CHECKBOX INPUT
+    checkBox.addEventListener("change", () => {
+      task.completed = checkBox.checked;
+      renderTaskList();
+    });
+
+    // ADDS COMPLETED CLASS FOR GRAY AND STRIKETHROUGH
+    if (task.completed) {
+      para.classList.add("completed");
+    }
+
+    // assemble the main row
+    const row = document.createElement("div");
+    row.classList.add("task-row");
+    row.appendChild(checkBox);
+    row.appendChild(para);
+    row.appendChild(delBtn);
+    div.appendChild(row);
+
+    // if this task is selected, generate details underneath
+    if (task.id === selectTaskId) {
+      const panel = createDetailsPanel(task);
+      div.appendChild(panel);
+    }
+
+    taskListDiv.appendChild(div);
+  });
+}
+
+// Details Panel
+function createDetailsPanel(task) {
+  const panelDiv = document.createElement("div");
+  panelDiv.id = "detailsPanel";
+
+  panelDiv.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  const descrip = document.createElement("input");
+  const dueDate = document.createElement("input");
+  const priorityLow = document.createElement("input");
+  const priorityMed = document.createElement("input");
+  const priorityHigh = document.createElement("input");
+
+  descrip.type = "text";
+  dueDate.type = "date";
+  priorityLow.type = "radio";
+  priorityMed.type = "radio";
+  priorityHigh.type = "radio";
+
+  descrip.value = task.description || "";
+  dueDate.value = task.dueDate || "";
+
+  priorityLow.name = `priority-${task.id}`;
+  priorityMed.name = `priority-${task.id}`;
+  priorityHigh.name = `priority-${task.id}`;
+
+  priorityLow.checked = task.priority === "low";
+  priorityMed.checked = task.priority === "medium";
+  priorityHigh.checked = task.priority === "high";
+
+  //real-time even listeners to save data back ot task state
+  descrip.addEventListener("input", (e) => {
+    task.description = e.target.value;
+  });
+
+  panelDiv.appendChild(document.createTextNode("Description: "));
+  panelDiv.appendChild(descrip);
+  panelDiv.appendChild(document.createElement("br"));
+  panelDiv.appendChild(document.createTextNode("Due Date: "));
+  panelDiv.appendChild(dueDate);
+
+  panelDiv.appendChild(priorityLow);
+  panelDiv.appendChild(priorityMed);
+  panelDiv.appendChild(priorityHigh);
+
+  return panelDiv;
+}
+
+renderTaskList();

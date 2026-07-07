@@ -1,0 +1,28 @@
+Features (in order)
+
+Phase 1
+
+Add task
+Delete task
+Complete task
+Select task
+
+Phase 2
+
+Edit task
+Search
+Filter by:
+Completed
+Active
+High Priority
+
+Phase 3
+
+Sort by:
+Due date
+Priority
+Alphabetical
+
+Phase 4
+
+Save to localStorage
