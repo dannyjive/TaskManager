@@ -25,6 +25,7 @@ addTskBtn.addEventListener("click", () => {
   taskList.push(task);
 
   renderTaskList();
+  taskInput.value = "";
 });
 
 // RENDER ////////
@@ -77,6 +78,10 @@ function renderTaskList() {
       para.classList.add("completed");
     }
 
+    if (task.id === selectTaskId) {
+      div.classList.add("selected");
+    }
+
     // assemble the main row
     const row = document.createElement("div");
     row.classList.add("task-row");
@@ -98,7 +103,7 @@ function renderTaskList() {
 // Details Panel
 function createDetailsPanel(task) {
   const panelDiv = document.createElement("div");
-  panelDiv.id = "detailsPanel";
+  panelDiv.classList.add("details-panel");
 
   panelDiv.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -106,15 +111,35 @@ function createDetailsPanel(task) {
 
   const descrip = document.createElement("input");
   const dueDate = document.createElement("input");
+
+  // Create radio inputs
   const priorityLow = document.createElement("input");
   const priorityMed = document.createElement("input");
   const priorityHigh = document.createElement("input");
 
+  // Create radio labels
+  const labelLow = document.createElement("label");
+  const labelMed = document.createElement("label");
+  const labelHigh = document.createElement("label");
+
   descrip.type = "text";
   dueDate.type = "date";
+
   priorityLow.type = "radio";
   priorityMed.type = "radio";
   priorityHigh.type = "radio";
+
+  priorityLow.id = `low-${task.id}`;
+  labelLow.htmlFor = `low-${task.id}`;
+  labelLow.textContent = "Low";
+
+  priorityMed.id = `med-${task.id}`;
+  labelMed.htmlFor = `med-${task.id}`;
+  labelMed.textContent = "Medium";
+
+  priorityHigh.id = `high-${task.id}`;
+  labelHigh.htmlFor = `low-${task.id}`;
+  labelHigh.textContent = "High";
 
   descrip.value = task.description || "";
   dueDate.value = task.dueDate || "";
@@ -132,6 +157,21 @@ function createDetailsPanel(task) {
     task.description = e.target.value;
   });
 
+  dueDate.addEventListener("change", (e) => {
+    task.dueDate = e.target.value;
+  });
+
+  priorityLow.addEventListener("change", () => {
+    task.priority = "low";
+  });
+  priorityMed.addEventListener("change", () => {
+    task.priority = "medium";
+  });
+  priorityHigh.addEventListener("change", () => {
+    task.priority = "high";
+  });
+
+  //   Assemble panel elements
   panelDiv.appendChild(document.createTextNode("Description: "));
   panelDiv.appendChild(descrip);
   panelDiv.appendChild(document.createElement("br"));
