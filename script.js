@@ -1,9 +1,7 @@
-
-
 const addTskBtn = document.getElementById("addTskBtn");
 const taskInput = document.getElementById("taskInput");
 const taskListDiv = document.getElementById("taskListDiv");
-const detailsPanel = document.getElementById("detailsPanel");
+// const detailsPanel = document.getElementById("detailsPanel");
 let selectTaskId = null;
 
 // STATE VARIABLES //////////
@@ -97,16 +95,17 @@ function renderTaskList() {
       const panel = createDetailsPanel(task);
       const description = createDescriptionField(task);
       div.appendChild(panel);
-      div.appendChild(description);
     }
 
     taskListDiv.appendChild(div);
   });
 }
 
-// // Create Description Field for Details panel
+// DETAILS PANEL MINI-MODULES ////////////////////
+
+// // Create Description Field
 function createDescriptionField(task) {
-  const panelDiv = document.createElement("div");
+  const descripPanelDiv = document.createElement("div");
 
   const descrip = document.createElement("input");
   descrip.type = "text";
@@ -116,22 +115,32 @@ function createDescriptionField(task) {
     task.description = e.target.value;
   });
 
-  panelDiv.appendChild(document.createTextNode("Description: "));
-  panelDiv.appendChild(descrip);
+  descripPanelDiv.appendChild(document.createTextNode("Description: "));
+  descripPanelDiv.appendChild(descrip);
 
-  return panelDiv;
+  return descripPanelDiv;
 }
 
-// // Details Panel
-function createDetailsPanel(task) {
-  const panelDiv = document.createElement("div");
-  panelDiv.classList.add("details-panel");
-
-  panelDiv.addEventListener("click", (e) => {
-    e.stopPropagation();
-  });
+// Create Due Date Field
+function createDueDateField(task) {
+  const dueDatePanelDiv = document.createElement("div");
 
   const dueDate = document.createElement("input");
+  dueDate.type = "date";
+  dueDate.value = task.dueDate || "";
+
+  dueDate.addEventListener("change", (e) => {
+    task.dueDate = e.target.value;
+  });
+
+  dueDatePanelDiv.appendChild(document.createTextNode("Due Date: "));
+  dueDatePanelDiv.appendChild(dueDate);
+  return dueDatePanelDiv;
+}
+
+// Create Radio Proirity Input Fields
+function createPriorityField(task) {
+  const priorityInputDiv = document.createElement("div");
 
   // Create radio inputs
   const priorityLow = document.createElement("input");
@@ -143,26 +152,27 @@ function createDetailsPanel(task) {
   const labelMed = document.createElement("label");
   const labelHigh = document.createElement("label");
 
-  dueDate.type = "date";
-
+  // Radio type
   priorityLow.type = "radio";
   priorityMed.type = "radio";
   priorityHigh.type = "radio";
 
+  // Radio Low
   priorityLow.id = `low-${task.id}`;
   labelLow.htmlFor = `low-${task.id}`;
   labelLow.textContent = "Low:";
 
+  // Radio Med
   priorityMed.id = `med-${task.id}`;
   labelMed.htmlFor = `med-${task.id}`;
   labelMed.textContent = "Medium:";
 
+  // Radio High
   priorityHigh.id = `high-${task.id}`;
   labelHigh.htmlFor = `low-${task.id}`;
   labelHigh.textContent = "High:";
 
-  dueDate.value = task.dueDate || "";
-
+  // Radio Name
   priorityLow.name = `priority-${task.id}`;
   priorityMed.name = `priority-${task.id}`;
   priorityHigh.name = `priority-${task.id}`;
@@ -171,12 +181,7 @@ function createDetailsPanel(task) {
   priorityMed.checked = task.priority === "medium";
   priorityHigh.checked = task.priority === "high";
 
-  //real-time even listeners to save data back to task state
-
-  dueDate.addEventListener("change", (e) => {
-    task.dueDate = e.target.value;
-  });
-
+  //Real-time even listeners to save data back to task state
   priorityLow.addEventListener("change", () => {
     task.priority = "low";
   });
@@ -187,19 +192,38 @@ function createDetailsPanel(task) {
     task.priority = "high";
   });
 
-  //   Assemble panel elements
-
-  panelDiv.appendChild(createDescriptionField(task));
-  panelDiv.appendChild(document.createElement("br"));
-  panelDiv.appendChild(document.createTextNode("Due Date: "));
-  panelDiv.appendChild(dueDate);
-
+  // Append it all 
   labelLow.appendChild(priorityLow);
-  panelDiv.appendChild(labelLow);
+  priorityInputDiv.appendChild(labelLow);
   labelMed.appendChild(priorityMed);
-  panelDiv.appendChild(labelMed);
+  priorityInputDiv.appendChild(labelMed);
   labelHigh.appendChild(priorityHigh);
-  panelDiv.appendChild(labelHigh);
+  priorityInputDiv.appendChild(labelHigh);
+
+  return priorityInputDiv;
+}
+
+// // Details Panel
+function createDetailsPanel(task) {
+  const panelDiv = document.createElement("div");
+  panelDiv.classList.add("details-panel");
+
+  panelDiv.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  //   Assemble panel elements
+  
+  // // Description Field
+  panelDiv.appendChild(createDescriptionField(task));
+  // panelDiv.appendChild(document.createElement("br"));
+  
+  // // DueDate
+  panelDiv.appendChild(createDueDateField(task));
+
+  // Radio Priority Inputs
+  panelDiv.appendChild(createPriorityField(task))
+
 
   return panelDiv;
 }
